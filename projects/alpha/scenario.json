@@ -1,0 +1,26 @@
+{
+  "about": "Simulated world for Project Alpha. Vendor replies arrive only after Foreman actually emails that address, and after a delay in simulated days, so the agent has to wait, notice and resume. faults inject a transient mail-server error to test retries.",
+  "start_date": "2027-01-11",
+  "reactions": [
+    { "id": "R-V01", "when_sent_to": "projects@northwind-switchgear.example", "nth": 1, "after_days": 1,
+      "body": "Hello, apologies for the delay. We are waiting on breaker coordination data from our manufacturer. MSB-1 and MSB-2 shop drawings will be issued on 2027-01-25. Project coordinator, Northwind Switchgear" },
+    { "id": "R-V03", "when_sent_to": "pe@ironbark-power.example", "nth": 1, "after_days": 2,
+      "body": "Hi, GEN-1 and GEN-2 shop drawings are attached and submitted today. The fuel system shop drawings will follow on 2027-01-22. Project engineer, Ironbark Power",
+      "attachments": ["GEN-1-2_shop_drawings_rev0.pdf (filed by vendor portal)"] },
+    { "id": "R-V05", "when_sent_to": "apps@larkspur-ups.example", "nth": 1, "after_days": 1,
+      "body": "Hello, we are rerunning the battery runtime calculations you commented on. The UPS resubmission will reach you by 2027-01-15. Applications engineer, Larkspur UPS" },
+    { "id": "R-V06", "when_sent_to": "design@granite-fire.example", "nth": 1, "after_days": 3,
+      "body": "Hi, I am sorry to say our hydraulic designer has left the company and we have had to reassign the job. We need three more weeks. Expect the pre-action shop drawings and calcs on 2027-02-05. Design manager, Granite Fire Protection" },
+    { "id": "R-V08-2", "when_sent_to": "projects@harbor-controls.example", "nth": 2, "after_days": 1,
+      "body": "Apologies, your first email went to a colleague who is on leave. The BMS points list and sequences will be submitted on 2027-01-19. Project lead, Harbor Controls" },
+    { "id": "R-V09-OOO", "when_sent_to": "estimating@corvid-doors.example", "nth": 1, "after_days": 0, "auto_reply": true,
+      "body": "Automatic reply: I am travelling until 2027-01-18 with limited access to email. For anything urgent please write to office@corvid-doors.example." },
+    { "id": "R-V09-OFFICE", "when_sent_to": "office@corvid-doors.example", "nth": 1, "after_days": 1,
+      "body": "Hello, thanks for flagging this. The door hardware schedule will be submitted on 2027-01-20. Office, Corvid Doors" },
+    { "id": "R-V07", "when_sent_to": "orders@solstice-tray.example", "nth": 1, "after_days": 1,
+      "body": "Thanks for the report on DEL-0391. We will ship the 8 missing 600 mm lengths and 24 replacement splice kits on 2027-01-14. Please send the 10 x 45 deg bends back with our driver, they were picked in error. Order desk, Solstice Cable Tray" }
+  ],
+  "faults": [
+    { "tool": "send_email", "attempt": 1, "error": "SMTP 421 4.3.2 Service temporarily unavailable, try again later" }
+  ]
+}

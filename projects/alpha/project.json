@@ -1,0 +1,18 @@
+{
+  "name": "Project Alpha - Data Hall 2 electrical and mechanical fit-out",
+  "fictitious": true,
+  "our_domain": "alpha-gc.example",
+  "user": "pm@alpha-gc.example",
+  "sources": {
+    "tables/submittals.csv": "Submittal log: one row per submittal, keyed by submittal_id",
+    "tables/vendors.csv": "Vendors and their contacts, keyed by vendor_id",
+    "tables/contacts.csv": "People on the project team (internal and external), keyed by contact_id",
+    "tables/schedule.csv": "Critical-path schedule (calendar days), keyed by activity_id; milestones have contract_target",
+    "tables/purchase_orders.csv": "Purchase order lines, keyed by po_line_id",
+    "tables/deliveries.csv": "Receiving records counted on site, keyed by receipt_line_id",
+    "tables/rfis.csv": "Requests for information, keyed by rfi_id; ball_in_court is who must answer",
+    "docs/specs/23_64_00_water_cooled_chillers.md": "Specification section 23 64 00 (chillers)",
+    "docs/submittals/SUB-003_chiller_product_data.md": "Vendor product data for submittal SUB-003",
+    "docs/deliveries/DEL-0391_packing_slip.md": "Vendor packing slip for delivery DEL-0391"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "kaya-foreman",
+  "version": "0.1.0",
+  "description": "Foreman: a general construction agent (Kaya AI Grand Challenge, Track 01 Amber Computer)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=23.6"
+  },
+  "bin": {
+    "foreman": "src/cli.ts"
+  },
+  "scripts": {
+    "foreman": "node src/cli.ts",
+    "demo": "node scripts/demo.ts",
+    "eval": "node eval/run.ts",
+    "test": "node --test test/core.test.ts",
+    "serve": "node src/cli.ts serve",
+    "mcp": "node src/mcp.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

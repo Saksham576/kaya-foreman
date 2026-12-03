@@ -1,0 +1,29 @@
+{
+ "label": "J-001 s1 step14",
+ "parts": [
+  {
+   "functionCall": {
+    "name": "send_email",
+    "args": {
+     "subject": "OVERDUE SUBMITTAL: SUB-010 Door hardware schedule",
+     "to": "estimating@corvid-doors.example",
+     "body": "Dear Estimator,\n\nWe note that submittal SUB-010 (Door hardware schedule, Spec Section 08 71 00) was required by 2026-12-18 and is now more than a week overdue. Please submit this schedule immediately.\n\nSincerely,\nProject Manager\nProject Alpha",
+     "related_ids": [
+      "SUB-010"
+     ],
+     "intent": "chase"
+    },
+    "id": "call_15147622945054189896"
+   },
+   "thoughtSignature": "EqIBCp8BAVjVB3vq7aJf1J5ijm7ZmJkc45AfxCnbHlS1HiyjbMO4bHr2KyZesfrcH+E7dCBF0hJZqTykzKXBufOVceRX9+wEh020Or/7XyEQFQMPTn6TcSaSeP8yoYsz5HbuL8OGRvstn9FtsoalCBI2SJl84BrNZ0lh66Len8uV3Ku1beU8qxViTJDCoPALTi2ynulXCTbCwjsFOpnsqkWVwei1"
+  }
+ ],
+ "usage": {
+  "input_tokens": 9428,
+  "output_tokens": 137,
+  "cost_usd": 0.0031709,
+  "ms": 3303,
+  "model": "gemini-3.5-flash-lite",
+  "cached": false
+ }
+}

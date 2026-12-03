@@ -1,0 +1,11 @@
+vendor_id,name,trade,contact_role,email,alt_email,notes
+V01,Northwind Switchgear (fictitious),Main switchboards 26 24 13,Project coordinator,projects@northwind-switchgear.example,,
+V02,Kestrel Cooling Systems (fictitious),Chillers 23 64 00,Submittals desk,submittals@kestrel-cooling.example,,
+V03,Ironbark Power (fictitious),Diesel generators and fuel system 26 32 13,Project engineer,pe@ironbark-power.example,,Supplies both GEN-1/2 and the fuel system
+V04,Bluefin Busway (fictitious),Busway 26 25 00,Sales engineer,sales@bluefin-busway.example,,
+V05,Larkspur UPS (fictitious),UPS 26 33 53,Applications engineer,apps@larkspur-ups.example,,
+V06,Granite Fire Protection (fictitious),Pre-action sprinklers 21 13 16,Design manager,design@granite-fire.example,,
+V07,Solstice Cable Tray (fictitious),Cable tray 26 05 36,Order desk,orders@solstice-tray.example,,
+V08,Harbor Controls (fictitious),Building management system 25 50 00,Project lead,projects@harbor-controls.example,,
+V09,Corvid Doors (fictitious),Door hardware 08 71 00,Estimator,estimating@corvid-doors.example,office@corvid-doors.example,Estimator is often travelling; office inbox is monitored
+V10,Ashgrove Lighting (fictitious),Lighting 26 51 00,Sales,sales@ashgrove-lighting.example,,

@@ -1,0 +1,8 @@
+receipt_line_id,delivery_id,po_id,received_on,item_code,qty_received,condition,receiving_note
+DEL-0391-1,DEL-0391,PO-2041,2027-01-10,LT-300-3,120,Good,
+DEL-0391-2,DEL-0391,PO-2041,2027-01-10,LT-600-3,72,Good,Counted 72 lengths on two pallets
+DEL-0391-3,DEL-0391,PO-2041,2027-01-10,SPL-KIT,400,Damaged in part,2 cartons crushed - 24 kits bent and unusable; 376 usable
+DEL-0391-4,DEL-0391,PO-2041,2027-01-10,HB90-300,24,Good,
+DEL-0391-5,DEL-0391,PO-2041,2027-01-10,HB45-300,10,Good,Not on our order - held in stores
+DEL-0377-1,DEL-0377,PO-2052,2027-01-06,LUM-LIN-1200,310,Good,
+DEL-0377-2,DEL-0377,PO-2052,2027-01-06,EM-KIT-3H,62,Good,

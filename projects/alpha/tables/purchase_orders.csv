@@ -1,0 +1,7 @@
+po_line_id,po_id,vendor_id,line,item_code,description,qty_ordered,unit,status
+PO-2041-1,PO-2041,V07,1,LT-300-3,Ladder cable tray 300 mm wide x 3 m,120,length,Open
+PO-2041-2,PO-2041,V07,2,LT-600-3,Ladder cable tray 600 mm wide x 3 m,80,length,Open
+PO-2041-3,PO-2041,V07,3,SPL-KIT,Tray splice plate kit,400,kit,Open
+PO-2041-4,PO-2041,V07,4,HB90-300,Horizontal bend 90 deg 300 mm,24,each,Open
+PO-2052-1,PO-2052,V10,1,LUM-LIN-1200,Linear LED luminaire 1200 mm,310,each,Open
+PO-2052-2,PO-2052,V10,2,EM-KIT-3H,Emergency conversion kit 3 h,62,each,Open

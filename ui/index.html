@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foreman</title>
+<style>
+  :root { --bg:#0f1216; --panel:#171b21; --line:#262c35; --text:#e6e8eb; --dim:#8b95a3; --acc:#f2a33a; --ok:#4cc38a; --warn:#f2c94c; --bad:#ef6b6b; --blue:#6aa8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.3px; } header h1 span { color:var(--acc); }
+  .pill { padding:3px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--dim); font-size:12px; }
+  .pill b { color:var(--text); font-weight:600; }
+  .busy { color:var(--warn); } .spacer { flex:1; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); } button.primary { background:var(--acc); color:#1a1205; border-color:var(--acc); font-weight:600; }
+  button.okb { border-color:var(--ok); color:var(--ok); } button.badb { border-color:var(--bad); color:var(--bad); }
+  button:disabled { opacity:.4; cursor:default; }
+  main { display:grid; grid-template-columns: 340px 1fr 430px; gap:14px; padding:14px 20px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+  section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--dim); margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .job { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; cursor:pointer; }
+  .job.sel { border-color:var(--acc); }
+  .job .goal { font-weight:600; margin:4px 0 6px; }
+  .st { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; }
+  .st.done { background:#163a2a; color:var(--ok);} .st.waiting,.st.needs_human { background:#3a3216; color:var(--warn);} .st.running { background:#16283a; color:var(--blue);} .st.failed{background:#3a1616;color:var(--bad)}
+  .plan { list-style:none; padding:0; margin:6px 0 0; font-size:12.5px; }
+  .plan li { padding:2px 0; color:var(--dim); } .plan li.done { color:var(--text); } .plan li::before { content:"○ "; } .plan li.done::before { content:"✓ "; color:var(--ok);} .plan li.waiting::before{content:"… ";color:var(--warn)} .plan li.doing::before{content:"▸ ";color:var(--blue)}
+  .meta { font-size:12px; color:var(--dim); margin-top:6px; }
+  textarea { width:100%; min-height:70px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; resize:vertical; }
+  .ap { border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:8px; padding:10px; margin-bottom:10px; }
+  .ap pre, .md pre { white-space:pre-wrap; margin:6px 0; font:12.5px/1.45 ui-monospace, Consolas, monospace; color:#cfd5dc; background:var(--bg); padding:8px; border-radius:6px; max-height:220px; overflow:auto; }
+  .ap .row { display:flex; gap:8px; margin-top:6px; }
+  .tl { font:12.5px/1.5 ui-monospace, Consolas, monospace; max-height:calc(100vh - 150px); overflow:auto; }
+  .ev { padding:4px 6px; border-bottom:1px solid #1d222a; display:grid; grid-template-columns: 34px 22px 1fr; gap:6px; }
+  .ev .seq { color:#566170; } .ev .what b { color:var(--text); } .ev .what { color:var(--dim); word-break:break-word; }
+  .ev.session { background:#1b2430; color:var(--blue); } .ev.gate .what { color:var(--warn);} .ev.good .what { color:var(--ok);} .ev.bad .what{color:var(--bad)} .ev.spec .what{color:#c792ea}
+  .tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; } .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; } th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; position:sticky; top:0; background:var(--panel); } td.changed { background:#2a2410; color:var(--warn); }
+  .scroll { max-height:calc(100vh - 210px); overflow:auto; }
+  .md table td, .md table th { font-size:12.5px; } .md h1 { font-size:16px; } .md p { margin:6px 0; }
+  .empty { color:var(--dim); font-size:13px; } .q { border-left:3px solid var(--blue); padding:8px; margin-bottom:8px; background:var(--bg); border-radius:6px; }
+  .mail { border-bottom:1px solid var(--line); padding:6px 0; font-size:12.5px; } .mail .h { color:var(--dim); } .mail.sent .h b { color:var(--acc); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fore<span>man</span></h1>
+  <span class="pill" id="proj"></span>
+  <span class="pill">Simulated date <b id="today"></b></span>
+  <span class="pill">Model <b id="model"></b></span>
+  <span class="pill busy" id="busy" hidden></span>
+  <span class="spacer"></span>
+  <button id="tick" title="Advance the simulated clock one day: replies arrive and waiting jobs wake up">Next day ▸</button>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Give Foreman a job</h2>
+      <textarea id="goal" placeholder="e.g. Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk."></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="primary" id="go">Start job</button></div>
+    </section>
+    <section style="margin-top:14px"><h2>Jobs</h2><div id="jobs"></div></section>
+  </div>
+  <section>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </section>
+  <div>
+    <section><h2>Needs you <span id="apcount"></span></h2><div id="aps"></div><div id="qs"></div></section>
+  </div>
+</main>
+<script>
+let S = null, sel = null, tab = "timeline", journal = [], firstValues = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function post(path, body) { const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json(); if (j.error) alert(j.error); load(); }
+
+function icon(e) {
+  const d = e.data; if (e.type !== "tool_call") return ({ session_start: "◆", approval_requested: "✋", approval_granted: "✅", approval_rejected: "✖", action_executed: "📤", tool_error: "⚠", recovery: "♻", dedupe: "⛔", report_saved: "📄", report_rejected: "↩", review: "🧐", human_answer: "💬", approval_withdrawn: "↶", open_threads_warned: "⏳" })[e.type] || "·";
+  return ({ read: "🔎", reversible: "✏️", gated: "✉️", specialist: "🧠", control: "📋" })[d.kind] || "•";
+}
+function line(e) {
+  const d = e.data, a = d.args || {}, r = d.result || {};
+  switch (e.type) {
+    case "session_start": return [`session ${d.session} — ${esc(d.why.join("; "))}`, "session"];
+    case "tool_call":
+      if (d.tool === "send_email") return [`<b>send_email</b> → ${esc(a.to)} [${esc(a.intent)}] ${esc(a.subject)}`, "gate"];
+      if (d.tool === "call_specialist") return [`<b>specialist ${esc(a.name)}</b> ${esc(a.input_json).slice(0, 160)}`, "spec"];
+      if (d.tool === "update_record") return [`<b>update ${esc(a.table)}#${esc(a.key)}</b> ${esc((a.changes || []).map((c) => c.column + "=" + c.value).join(", "))}`, ""];
+      if (d.tool === "read_table") return [`<b>read ${esc(a.table)}</b> ${esc((a.filters || []).map((f) => `${f.column} ${f.op} ${f.value}`).join(", "))}`, ""];
+      if (d.tool === "update_plan") return [`<b>plan</b> ${esc((a.steps || []).map((s) => `${s.id}:${s.status}`).join(" "))}`, ""];
+      if (d.tool === "wait_for") return [`<b>wait</b> ${esc((a.conditions || []).map((c) => c.type + "=" + c.value).join(" or "))}`, "session"];
+      if (d.tool === "finish") return [`<b>report (${esc(a.stage || "final")})</b> ${esc(a.summary).slice(0, 200)}`, "good"];
+      return [`<b>${esc(d.tool)}</b> ${esc(JSON.stringify(a)).slice(0, 160)}`, ""];
+    case "tool_result":
+      if (r.error) return [`error: ${esc(r.error)}`, "bad"];
+      if (d.tool === "call_specialist" && r.ok) return [`↳ confidence ${r.confidence}${r.needs_human ? " · wants a human" : ""} · ${esc((r.result?.items || r.result?.lines || r.result?.requirements || []).map((x) => x.risk ? `${x.input?.submittal_id || x.activity_id}:${x.risk}` : x.verdict ? `${x.requirement_id}:${x.verdict}` : `${x.item_code}:${x.status}`).join("  "))}`, "spec"];
+      if (d.tool === "send_email") return [`↳ ${esc(r.status)} ${esc(r.approval_id || r.mail_id || r.reason || "")}`, r.status === "awaiting_approval" ? "gate" : r.status === "sent" ? "good" : "bad"];
+      if (d.tool === "update_record" && r.status === "updated") return [`↳ ${esc(r.ref)} ${esc(JSON.stringify(r.before))} → ${esc(JSON.stringify(r.after))}`, "good"];
+      if (d.tool === "finish") return [`↳ ${esc(r.status)} ${r.verification ? `(${r.verification.checked_refs} refs, ${r.verification.checked_ids} ids checked)` : ""} ${esc(JSON.stringify(r.problems || r.unanswered || "")).slice(0, 200)}`, r.status === "accepted" ? "good" : "bad"];
+      return null;
+    case "review": return [d.error ? `reviewer error: ${esc(d.error)}` : d.issues.length ? `<b>reviewer</b> raised ${d.issues.length}: ${esc(d.issues.map((i) => i.issue).join(" | "))}` : `<b>reviewer</b> checked the session: no issues`, d.issues?.length ? "gate" : "good"];
+    case "llm_call": return null;
+    case "decision_seen": return null;
+    case "approval_requested": return [`held for approval <b>${esc(d.approval_id)}</b>: ${esc(d.reason)}`, "gate"];
+    case "approval_granted": return [`${esc(d.approval_id)} approved by ${esc(d.by)}`, "good"];
+    case "approval_rejected": return [`${esc(d.approval_id)} rejected by ${esc(d.by)}: ${esc(d.comment)}`, "bad"];
+    case "action_executed": return [`executed ${esc(d.approval_id)}: ${esc(JSON.stringify(d.result))}`, d.ok ? "good" : "bad"];
+    case "tool_error": return [`${esc(d.tool)} attempt ${d.attempt} failed: ${esc(d.error)} — retrying`, "bad"];
+    case "recovery": return [`recovery: ${esc(d.note)}`, "gate"];
+    case "dedupe": return [`duplicate prevented: ${esc(d.note)} (${esc(d.existing)})`, "gate"];
+    case "session_end": return [`— ${esc(d.status)}: ${esc(d.reason)} · ${d.usage.llm_calls} model calls · $${d.usage.cost_usd.toFixed(4)}`, "session"];
+    default: return [`${esc(e.type)} ${esc(JSON.stringify(d)).slice(0, 160)}`, ""];
+  }
+}
+function renderMd(md) {
+  const rows = md.split("\n"); let html = "", inT = false;
+  for (const r of rows) {
+    if (r.startsWith("|")) { if (r.startsWith("|---")) continue; const cells = r.split("|").slice(1, -1); html += (inT ? "" : "<table>") + "<tr>" + cells.map((c) => (inT ? "<td>" : "<th>") + esc(c.trim()) + (inT ? "</td>" : "</th>")).join("") + "</tr>"; inT = true; continue; }
+    if (inT) { html += "</table>"; inT = false; }
+    if (r.startsWith("# ")) html += `<h1>${esc(r.slice(2))}</h1>`; else if (r.startsWith("- ")) html += `<div>• ${esc(r.slice(2))}</div>`; else html += `<p>${esc(r).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/_(.+)_/g, "<i>$1</i>")}</p>`;
+  }
+  return html + (inT ? "</table>" : "");
+}
+function tableHtml(t, keyCol) {
+  return `<div class="scroll"><table><tr>${t.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${t.rows.map((r) => `<tr>${t.headers.map((h) => { const orig = firstValues?.[r[keyCol]]?.[h]; const ch = firstValues && orig !== undefined && orig !== r[h]; return `<td class="${ch ? "changed" : ""}" title="${ch ? "was: " + esc(orig) : ""}">${esc(r[h])}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+}
+function render() {
+  $("today").textContent = S.today; $("model").textContent = S.model; $("proj").textContent = S.project;
+  $("busy").hidden = !S.busy; $("busy").textContent = S.busy ? `⏳ ${S.busy}…` : ""; $("tick").disabled = $("go").disabled = !!S.busy;
+  if (!sel && S.jobs.length) sel = S.jobs[S.jobs.length - 1].id;
+  $("jobs").innerHTML = S.jobs.length ? S.jobs.slice().reverse().map((j) => `<div class="job ${j.id === sel ? "sel" : ""}" onclick="sel='${j.id}';load()"><span class="st ${j.status}">${j.status}</span> <b>${j.id}</b><div class="goal">${esc(j.goal)}</div><ul class="plan">${j.plan.map((p) => `<li class="${p.status}">${esc(p.step)}</li>`).join("")}</ul><div class="meta">${j.sessions} sessions · ${j.steps} tool calls · ${j.usage.llm_calls} model calls · $${j.usage.cost_usd.toFixed(4)} · journal ${j.journal_ok ? "✓ intact" : "✖ BROKEN"}${j.status !== "done" && j.waits.length ? `<br>waiting for: ${esc(j.waits.map((w) => w.type + " " + w.value).join(" or "))}` : ""}</div></div>`).join("") : `<div class="empty">No jobs yet.</div>`;
+  const pend = S.approvals.filter((a) => a.status === "pending");
+  $("apcount").innerHTML = pend.length ? `<button class="okb" onclick="decideAll()">Approve all ${pend.length}</button>` : "";
+  $("aps").innerHTML = pend.length ? pend.map((a) => `<div class="ap"><b>${a.id}</b> <span class="meta">${esc(a.job_id)} · ${esc(a.reason)}</span><pre>${esc(a.preview)}</pre><div class="row"><button class="okb" onclick="decide('${a.id}','approve')">Approve</button><button class="badb" onclick="rej('${a.id}')">Reject…</button></div></div>`).join("") : `<div class="empty">Nothing waiting for your approval. Emails to outside parties and formal record changes stop here first.</div>`;
+  $("qs").innerHTML = S.questions.filter((q) => q.status === "open").map((q) => `<div class="q"><b>${q.id}</b> ${esc(q.question)}<textarea id="ans-${q.id}"></textarea><button onclick="answer('${q.id}')">Answer</button></div>`).join("");
+  const tabs = [["timeline", "Timeline"], ["report", "Report"], ["submittals", "Submittal log"], ["mail", "Mailbox"], ["deliveries", "Deliveries"], ["rfis", "RFIs"]];
+  $("tabs").innerHTML = tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="tab='${k}';render()">${l}</button>`).join("");
+  const job = S.jobs.find((j) => j.id === sel);
+  let h = "";
+  if (tab === "timeline") h = job ? `<div class="tl">${journal.map((e) => { const l = line(e); return l ? `<div class="ev ${l[1]}"><span class="seq">#${e.seq}</span><span>${icon(e)}</span><span class="what"><span class="seq">${e.sim_date}</span> ${l[0]}</span></div>` : ""; }).join("")}</div>` : `<div class="empty">Start a job to see every step here.</div>`;
+  if (tab === "report") h = job?.report_md ? `<div class="md">${renderMd(job.report_md)}</div>` : `<div class="empty">No report yet.</div>`;
+  if (tab === "submittals") h = tableHtml(S.submittals, "submittal_id") + `<div class="meta">Highlighted cells changed since this page opened (hover for the old value).</div>`;
+  if (tab === "deliveries") h = tableHtml(S.deliveries, "receipt_line_id");
+  if (tab === "rfis") h = tableHtml(S.rfis, "rfi_id");
+  if (tab === "mail") h = `<div class="scroll">${S.mail.map((m) => `<div class="mail ${m.folder}"><div class="h">${m.id} · ${m.date} · <b>${m.folder === "sent" ? "to " + esc(m.to) : "from " + esc(m.from)}</b></div><div><b>${esc(m.subject)}</b></div><div>${esc(m.body)}</div></div>`).join("")}</div>`;
+  const scroller = document.querySelector(".tl"); const atBottom = !scroller || scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 40;
+  $("view").innerHTML = h;
+  const tl = document.querySelector(".tl"); if (tl && atBottom) tl.scrollTop = tl.scrollHeight;
+}
+async function load() {
+  S = await (await fetch("/api/state")).json();
+  if (!firstValues) firstValues = Object.fromEntries(S.submittals.rows.map((r) => [r.submittal_id, { ...r }]));
+  if (sel) journal = await (await fetch("/api/journal/" + sel)).json();
+  render();
+}
+function decide(id, decision) { post("/api/decide", { ids: [id], decision }); }
+function decideAll() { post("/api/decide", { ids: S.approvals.filter((a) => a.status === "pending").map((a) => a.id), decision: "approve" }); }
+function rej(id) { const c = prompt("Why? Foreman will read this."); if (c !== null) post("/api/decide", { ids: [id], decision: "reject", comment: c }); }
+function answer(id) { post("/api/answer", { id, answer: $("ans-" + id).value }); }
+$("go").onclick = () => { const g = $("goal").value.trim(); if (g) { post("/api/job", { goal: g }); $("goal").value = ""; sel = null; } };
+$("tick").onclick = () => post("/api/tick", {});
+load(); setInterval(load, 1500);
+</script>
+</body>
+</html>

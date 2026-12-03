@@ -1,0 +1,13 @@
+submittal_id,spec_section,title,vendor_id,required_by,status,submitted_on,forecast_date,linked_activity,last_chased,remarks
+SUB-001,26 24 13,Main switchboards MSB-1 and MSB-2 shop drawings,V01,2026-12-21,Open,,,A-110,,
+SUB-002,26 24 13,Main switchboards product data,V01,2026-12-21,Submitted,2026-12-19,,A-110,,Under EOR review
+SUB-003,23 64 00,Chillers CH-1 to CH-3 product data,V02,2027-01-08,Submitted,2027-01-07,,A-310,,See docs/submittals/SUB-003_chiller_product_data.md
+SUB-004,26 32 13,Generators GEN-1 and GEN-2 shop drawings,V03,2026-12-28,Open,,,A-210,,
+SUB-005,26 25 00,Busway BD-1 to BD-4 shop drawings,V04,2027-01-04,Open,,,A-410,,
+SUB-006,26 33 53,UPS modules UPS-A and UPS-B (resubmission),V05,2026-12-30,Revise and Resubmit,2026-12-02,,A-510,,Returned 2026-12-16 with comments on battery runtime
+SUB-007,21 13 16,Pre-action sprinkler shop drawings and hydraulic calcs,V06,2026-12-23,Open,,,A-610,,
+SUB-008,26 05 36,Cable tray product data,V07,2026-12-01,Approved,2026-11-24,,A-020,,
+SUB-009,25 50 00,BMS points list and sequences,V08,2027-01-02,Open,,,A-710,,
+SUB-010,08 71 00,Door hardware schedule,V09,2026-12-18,Open,,,A-810,,
+SUB-011,26 51 00,Lighting fixtures product data,V10,2027-01-20,Open,,,A-910,,
+SUB-012,26 32 13,Generator fuel system shop drawings,V03,2027-01-03,Open,,,A-260,,

@@ -1,0 +1,8 @@
+contact_id,organisation,role,email,internal
+C01,Alpha GC (fictitious general contractor),Project manager (the person giving Foreman jobs),pm@alpha-gc.example,yes
+C02,Alpha GC,Planner / scheduler,planning@alpha-gc.example,yes
+C03,Alpha GC,Site superintendent,super@alpha-gc.example,yes
+C04,Alpha GC,Stores and receiving,stores@alpha-gc.example,yes
+C05,Alpha Design Partners (fictitious),Engineer of record - electrical,eor-electrical@alpha-design.example,no
+C06,Alpha Design Partners (fictitious),Engineer of record - mechanical,eor-mechanical@alpha-design.example,no
+C07,Data hall owner (fictitious),Owner's representative,owner-rep@alpha-owner.example,no

@@ -1,0 +1,29 @@
+{
+ "label": "J-001 s1 step11",
+ "parts": [
+  {
+   "functionCall": {
+    "name": "send_email",
+    "args": {
+     "subject": "OVERDUE SUBMITTAL RESUBMISSION: SUB-006 UPS modules UPS-A and UPS-B",
+     "body": "Dear Applications engineer,\n\nWe note that submittal SUB-006 (UPS modules UPS-A and UPS-B resubmission, Spec Section 26 33 53) was required by 2026-12-30 and is now more than a week overdue (status: Revise and Resubmit). Please submit the revised documents immediately.\n\nSincerely,\nProject Manager\nProject Alpha",
+     "to": "apps@larkspur-ups.example",
+     "related_ids": [
+      "SUB-006"
+     ],
+     "intent": "chase"
+    },
+    "id": "call_17019159157405526037"
+   },
+   "thoughtSignature": "EqIBCp8BAVjVB3s04SsWQ2KfOtDFMtdTx4u9R1tdpgRIOnchkmZIg+d6qNMTR/Uq7DSL/iAdN1+Cj2700gpBqOaWpCxKS+XfCSG36xTKb1y9FAiafLfqEe1QYamlwbRH68rneZOeGmuYPtYR3a2Eq0sFtcH15obwzMRjd4gp55KDiP6wDhy+Oqad+DubOyogWZjSk8EUmIqbrbqDKSBfPXuxt2Kc"
+  }
+ ],
+ "usage": {
+  "input_tokens": 8805,
+  "output_tokens": 165,
+  "cost_usd": 0.003054,
+  "ms": 1313,
+  "model": "gemini-3.5-flash-lite",
+  "cached": false
+ }
+}

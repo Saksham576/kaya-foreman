@@ -1,0 +1,29 @@
+{
+ "label": "J-001 s1 step10",
+ "parts": [
+  {
+   "functionCall": {
+    "name": "send_email",
+    "args": {
+     "related_ids": [
+      "SUB-004"
+     ],
+     "to": "pe@ironbark-power.example",
+     "intent": "chase",
+     "subject": "OVERDUE SUBMITTAL: SUB-004 Generators GEN-1 and GEN-2 shop drawings",
+     "body": "Dear Project engineer,\n\nWe note that submittal SUB-004 (Generators GEN-1 and GEN-2 shop drawings, Spec Section 26 32 13) was required by 2026-12-28 and is now more than a week overdue. Please submit these shop drawings immediately.\n\nSincerely,\nProject Manager\nProject Alpha"
+    },
+    "id": "call_11804054906611990236"
+   },
+   "thoughtSignature": "EqIBCp8BAVjVB3sRkgVz5Oa1vPAkayNtJGsCgl/80SMuZowl361wXXqtjgzN3Ug/6pNDK0I0bgvrUQQwJR1VO+kvUa5x4UGw+NhPcnzwiWsxPIe5K1FwuqrdZ+NVKn2OBX9P/caHgqxJgbsRmyoCgjW0Z892ZUNk22vNdjwteBlliPFZRp8Oj8i1mnuVB1q3y50GoE75UfFkx7wwsQRBUsAZJ1TK"
+  }
+ ],
+ "usage": {
+  "input_tokens": 8602,
+  "output_tokens": 153,
+  "cost_usd": 0.0029630999999999998,
+  "ms": 1368,
+  "model": "gemini-3.5-flash-lite",
+  "cached": false
+ }
+}

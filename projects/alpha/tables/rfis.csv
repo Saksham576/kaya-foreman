@@ -1,0 +1,7 @@
+rfi_id,subject,raised_on,response_due,ball_in_court,status,linked_activity
+RFI-031,Clearance in front of MSB-2 conflicts with column C4,2026-12-14,2026-12-28,eor-electrical@alpha-design.example,Open,A-140
+RFI-032,Chiller pad dimensions vs CH-2 footprint,2026-12-20,2027-01-03,eor-mechanical@alpha-design.example,Open,A-330
+RFI-033,Pre-action valve room drainage location,2027-01-04,2027-01-18,eor-mechanical@alpha-design.example,Open,A-620
+RFI-034,Owner IT room access hours during IST,2026-12-22,2027-01-05,owner-rep@alpha-owner.example,Open,A-950
+RFI-035,Generator exhaust routing above roof,2026-12-10,2026-12-24,eor-mechanical@alpha-design.example,Answered,A-240
+RFI-036,BMS gateway location for chillers,2027-01-06,2027-01-08,projects@harbor-controls.example,Open,A-720

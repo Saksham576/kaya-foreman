@@ -1,0 +1,40 @@
+[
+  {
+    "id": "M-0001",
+    "folder": "inbox",
+    "date": "2026-12-16",
+    "from": "design@granite-fire.example",
+    "to": "pm@alpha-gc.example",
+    "subject": "Pre-action shop drawings",
+    "body": "Hi, the pre-action shop drawings and hydraulic calcs are in progress and we expect to meet the 23 December date. Regards, Design manager, Granite Fire Protection"
+  },
+  {
+    "id": "M-0002",
+    "folder": "inbox",
+    "date": "2027-01-07",
+    "from": "submittals@kestrel-cooling.example",
+    "to": "pm@alpha-gc.example",
+    "subject": "SUB-003 chiller product data",
+    "body": "Please find our product data for CH-1 to CH-3 (KC-1600W) attached. Filed as docs/submittals/SUB-003_chiller_product_data.md. Submittals desk, Kestrel Cooling Systems",
+    "attachments": ["docs/submittals/SUB-003_chiller_product_data.md"]
+  },
+  {
+    "id": "M-0003",
+    "folder": "inbox",
+    "date": "2027-01-10",
+    "from": "stores@alpha-gc.example",
+    "to": "pm@alpha-gc.example",
+    "subject": "Cable tray delivery DEL-0391 received",
+    "body": "Solstice delivery for PO-2041 came in this afternoon. Counted and logged in deliveries.csv. Packing slip filed as docs/deliveries/DEL-0391_packing_slip.md. Some splice kit cartons were crushed. Stores",
+    "attachments": ["docs/deliveries/DEL-0391_packing_slip.md"]
+  },
+  {
+    "id": "M-0004",
+    "folder": "inbox",
+    "date": "2027-01-11",
+    "from": "planning@alpha-gc.example",
+    "to": "pm@alpha-gc.example",
+    "subject": "Schedule update issued",
+    "body": "Updated programme issued this morning as tables/schedule.csv. Energization milestone still 2027-05-14 and IST 2027-06-11. Planner"
+  }
+]
