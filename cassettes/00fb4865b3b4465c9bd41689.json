@@ -1,0 +1,81 @@
+{
+ "label": "J-001 s4 step5",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_012itJxkqFf1ckVdnB5CUrbW",
+     "name": "wait_for",
+     "input": {
+      "conditions": [
+       {
+        "type": "date",
+        "value": "2027-01-14"
+       },
+       {
+        "type": "mail_from",
+        "value": "pe@ironbark-power.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "design@granite-fire.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@harbor-controls.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "sales@bluefin-busway.example"
+       }
+      ],
+      "reason": "Waiting for replies from Ironbark (SUB-004/012), Granite (SUB-007), Harbor (SUB-009) and Bluefin (SUB-005). Follow-ups allowed 2027-01-14 for the first three and 2027-01-15 for Bluefin."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "wait_for",
+    "args": {
+     "conditions": [
+      {
+       "type": "date",
+       "value": "2027-01-14"
+      },
+      {
+       "type": "mail_from",
+       "value": "pe@ironbark-power.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "design@granite-fire.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@harbor-controls.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "sales@bluefin-busway.example"
+      }
+     ],
+     "reason": "Waiting for replies from Ironbark (SUB-004/012), Granite (SUB-007), Harbor (SUB-009) and Bluefin (SUB-005). Follow-ups allowed 2027-01-14 for the first three and 2027-01-15 for Bluefin."
+    },
+    "id": "toolu_012itJxkqFf1ckVdnB5CUrbW"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 14241,
+  "output_tokens": 295,
+  "cost_usd": 0.000417395,
+  "ms": 1527,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

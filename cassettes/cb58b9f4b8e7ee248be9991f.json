@@ -1,0 +1,105 @@
+{
+ "label": "J-001 s1 step11",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015oXJFLNUdFdFD9v3Npmh8Q",
+     "name": "wait_for",
+     "input": {
+      "conditions": [
+       {
+        "type": "approval",
+        "value": "all"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@northwind-switchgear.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "pe@ironbark-power.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "apps@larkspur-ups.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "design@granite-fire.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@harbor-controls.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "office@corvid-doors.example"
+       },
+       {
+        "type": "date",
+        "value": "2027-01-14"
+       }
+      ],
+      "reason": "Chase emails await PM approval; vendor replies needed to update the log and re-run schedule impact. Follow-up due 2027-01-14."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "wait_for",
+    "args": {
+     "conditions": [
+      {
+       "type": "approval",
+       "value": "all"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@northwind-switchgear.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "pe@ironbark-power.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "apps@larkspur-ups.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "design@granite-fire.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@harbor-controls.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "office@corvid-doors.example"
+      },
+      {
+       "type": "date",
+       "value": "2027-01-14"
+      }
+     ],
+     "reason": "Chase emails await PM approval; vendor replies needed to update the log and re-run schedule impact. Follow-up due 2027-01-14."
+    },
+    "id": "toolu_015oXJFLNUdFdFD9v3Npmh8Q"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 27795,
+  "output_tokens": 321,
+  "cost_usd": 0.00077397,
+  "ms": 1727,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

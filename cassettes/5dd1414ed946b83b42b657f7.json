@@ -1,0 +1,105 @@
+{
+ "label": "J-001 s12 step4",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01SZPimeEHfpku1kT54YjYAt",
+     "name": "wait_for",
+     "input": {
+      "conditions": [
+       {
+        "type": "mail_from",
+        "value": "sales@bluefin-busway.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "apps@larkspur-ups.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@harbor-controls.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "office@corvid-doors.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "pe@ironbark-power.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "design@granite-fire.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@northwind-switchgear.example"
+       },
+       {
+        "type": "date",
+        "value": "2027-01-21"
+       }
+      ],
+      "reason": "Waiting for vendor replies on the seven late submittals (Bluefin and Larkspur silent). Next follow-up due 2027-01-21; receipts due 01-19 to 02-05."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "wait_for",
+    "args": {
+     "conditions": [
+      {
+       "type": "mail_from",
+       "value": "sales@bluefin-busway.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "apps@larkspur-ups.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@harbor-controls.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "office@corvid-doors.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "pe@ironbark-power.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "design@granite-fire.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@northwind-switchgear.example"
+      },
+      {
+       "type": "date",
+       "value": "2027-01-21"
+      }
+     ],
+     "reason": "Waiting for vendor replies on the seven late submittals (Bluefin and Larkspur silent). Next follow-up due 2027-01-21; receipts due 01-19 to 02-05."
+    },
+    "id": "toolu_01SZPimeEHfpku1kT54YjYAt"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 19697,
+  "output_tokens": 351,
+  "cost_usd": 0.000774,
+  "ms": 1751,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

@@ -33,14 +33,15 @@ Needs **Node.js 23.6 or newer** (it runs the TypeScript directly; no build step)
 
 ```bash
 git clone https://github.com/Saksham576/kaya-foreman && cd kaya-foreman
-npm install                    # one dependency: the MCP SDK (and zod)
-npm test                       # 9 offline tests: specialists, gates, idempotency, verifier, journal
+npm install                    # dependencies: the MCP SDK, the Anthropic SDK, zod
+npm test                       # 11 offline tests: specialists, gates, idempotency, verifier, journal, report guards
 
-# A. No API key: replay a recorded run of the full multi-day demo (exact same tool calls, no network)
+# A. No API key: replay a recorded run of the full multi-day demo (recorded on Claude Haiku 5.5; same tool calls, no network)
 FOREMAN_LLM=replay npm run demo
 
-# B. Live, with your own Gemini key (free tier works)
-export GEMINI_API_KEY=...      # PowerShell: $env:GEMINI_API_KEY="..."
+# B. Live, with your own key: Claude (ANTHROPIC_API_KEY) or Gemini (GEMINI_API_KEY, free tier works)
+export ANTHROPIC_API_KEY=...   # PowerShell: $env:ANTHROPIC_API_KEY="..."  (uses claude-opus-5-5)
+export FOREMAN_BUDGET_USD=2    # optional: stop calling the model once this much is spent
 npm run demo                   # the flagship job over 8 simulated days, with two real process crashes
 npm run serve                  # dashboard at http://localhost:4600: give jobs, approve, watch the journal
 ```
@@ -93,10 +94,10 @@ by hand (see `docs/DATA.md` and `eval/run.ts`). Results: **see [`eval/results.md
 
 | | |
 |---|---|
-| Agent and reviewer | `gemini-3-flash-preview`, falling back to `gemini-3.5-flash-lite` when it is overloaded (set `FOREMAN_MODEL` to change; any Gemini model with function calling works) |
+| Agent and reviewer | Claude: `claude-opus-5-5` (effort medium, prompt caching, server-side refusal fallback). Gemini: `gemini-3-flash-preview`, falling back to `gemini-3.5-flash-lite` when it is overloaded. Set `FOREMAN_MODEL` to choose (e.g. `claude-haiku-5-5`); with only `ANTHROPIC_API_KEY` set, Claude is used |
 | Specialists | `schedule_impact` and `receiving_check`: plain code, no model, under 20 ms. `spec_compliance`: one model call, about 3 to 8 s |
-| Prices used | Gemini 3 Flash preview $0.50 / $3.00, Gemini 3.5 Flash-Lite $0.30 / $2.50 per million input / output tokens (Google's published standard-tier prices, checked 3 Dec 2026); thinking tokens are billed as output |
-| Cost and time per run | Measured per job and printed in every report, journal and `eval/results.md`. The flagship 8-day job costs a few US cents |
+| Prices used | Claude Opus 5.5 $4 / $20, Haiku 5.5 $0.10 / $0.50 per million input / output tokens (cache writes 1.25x, reads 0.1x input). Gemini 3 Flash preview $0.50 / $3.00, Gemini 3.5 Flash-Lite $0.30 / $2.50 per million input / output tokens (Google's published standard-tier prices, checked 3 Dec 2026); thinking tokens are billed as output |
+| Cost and time per run | Measured per job and printed in every report, journal and `eval/results.md`. The flagship 8-day job: $0.10 on Claude Haiku 5.5 (79 model calls, the recorded demo); a few US cents on Gemini Flash. The eval in `eval/results.md` ran on Gemini 3 Flash |
 
 Every model call is logged with its model, tokens, cost and latency, so these numbers come from the journal, not estimates.
 
@@ -112,7 +113,7 @@ Every model call is logged with its model, tokens, cost and latency, so these nu
   │ pending approvals, new mail           │   └──────▲───────┘      │ crash-safe   │
   │            │                          │          │ gated        └──────────────┘
   │            ▼                          │          │
-  │   model (Gemini, function calling) ──▶ tools: read · reversible · gated · specialist · control
+  │   model (Claude or Gemini, tools) ───▶ tools: read · reversible · gated · specialist · control
   │            ▲                          │          │
   │            └── results ───────────────┤          ├──▶ specialists: schedule_impact · receiving_check · spec_compliance
   │ reviewer checks the session's work    │          │
@@ -125,7 +126,7 @@ Every model call is logged with its model, tokens, cost and latency, so these nu
 - `src/world.ts` executor, simulated replies and faults, recovery, wake-ups
 - `src/specialists.ts` the three specialists
 - `src/verify.ts` report verifier · `src/critic.ts` reviewer
-- `src/store.ts` files, journal · `src/llm.ts` Gemini client, fallback, cost, record/replay
+- `src/store.ts` files, journal · `src/llm.ts` Claude and Gemini clients, fallback, cost, budget cap, record/replay
 - `src/cli.ts` CLI · `src/server.ts` + `ui/index.html` dashboard · `src/mcp.ts` MCP server
 - `projects/alpha/` the sample project · `eval/` evaluation · `test/` tests
 

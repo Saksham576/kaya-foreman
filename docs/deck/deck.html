@@ -103,7 +103,7 @@ table { border-collapse: collapse; width: 100%; font-size: 20px; } td, th { text
   <div class="grid g2">
     <div>
       <ul>
-        <li>Gemini 3 Flash with function calling; falls back to 3.5 Flash-Lite with a logged reason</li>
+        <li>Runs on Claude (Opus 5.5 or Haiku 5.5) or Gemini 3 Flash via tool calls; logged fallback and a spend cap</li>
         <li>Tools typed by kind: read · reversible · gated · specialist · control</li>
         <li>Sessions start from a briefing rebuilt from disk: plan, already done, pending approvals, open threads</li>
         <li>MCP server on stdio; structured JSON reports</li>
@@ -111,7 +111,7 @@ table { border-collapse: collapse; width: 100%; font-size: 20px; } td, th { text
       </ul>
     </div>
     <div class="grid" style="align-content:start">
-      <div class="card"><div class="big">~$0.10</div><div class="lbl">per 8-day flagship job, every model call logged with tokens, cost and latency</div></div>
+      <div class="card"><div class="big">$0.10</div><div class="lbl">per 8-day flagship job on Claude Haiku 5.5 (79 calls), every call logged with tokens, cost and latency</div></div>
       <div class="card"><div class="big">0</div><div class="lbl">duplicate emails across two deliberate process crashes</div></div>
     </div>
   </div>

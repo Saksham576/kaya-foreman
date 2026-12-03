@@ -1,0 +1,39 @@
+{
+ "label": "J-001 s5 step3",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Wwqr3uWVcqz6Fag2o2weUz",
+     "name": "call_specialist",
+     "input": {
+      "name": "schedule_impact",
+      "input_json": "{\"changes\":[{\"submittal_id\":\"SUB-012\",\"activity_id\":\"A-260\",\"new_date\":\"2027-01-22\"},{\"submittal_id\":\"SUB-004\",\"activity_id\":\"A-210\",\"new_date\":\"2027-01-13\"}],\"today\":\"2027-01-13\",\"note\":\"Vendor V03 (Ironbark) per mail:M-0015: SUB-004 submitted 2027-01-13; SUB-012 forecast 2027-01-22.\"}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "call_specialist",
+    "args": {
+     "name": "schedule_impact",
+     "input_json": "{\"changes\":[{\"submittal_id\":\"SUB-012\",\"activity_id\":\"A-260\",\"new_date\":\"2027-01-22\"},{\"submittal_id\":\"SUB-004\",\"activity_id\":\"A-210\",\"new_date\":\"2027-01-13\"}],\"today\":\"2027-01-13\",\"note\":\"Vendor V03 (Ironbark) per mail:M-0015: SUB-004 submitted 2027-01-13; SUB-012 forecast 2027-01-22.\"}"
+    },
+    "id": "toolu_01Wwqr3uWVcqz6Fag2o2weUz"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 12578,
+  "output_tokens": 231,
+  "cost_usd": 0.000399355,
+  "ms": 1406,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

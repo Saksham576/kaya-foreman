@@ -1,0 +1,73 @@
+{
+ "label": "J-001 s5 step8",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01AkBrCWdgMUadBpiHaRydkW",
+     "name": "wait_for",
+     "input": {
+      "conditions": [
+       {
+        "type": "mail_from",
+        "value": "design@granite-fire.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@harbor-controls.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "sales@bluefin-busway.example"
+       },
+       {
+        "type": "date",
+        "value": "2027-01-14"
+       }
+      ],
+      "reason": "Waiting for replies from Granite (SUB-007), Harbor (SUB-009) and Bluefin (SUB-005). Follow-ups to Granite and Harbor are due 2027-01-14, and Bluefin's is due 2027-01-15."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "wait_for",
+    "args": {
+     "conditions": [
+      {
+       "type": "mail_from",
+       "value": "design@granite-fire.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@harbor-controls.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "sales@bluefin-busway.example"
+      },
+      {
+       "type": "date",
+       "value": "2027-01-14"
+      }
+     ],
+     "reason": "Waiting for replies from Granite (SUB-007), Harbor (SUB-009) and Bluefin (SUB-005). Follow-ups to Granite and Harbor are due 2027-01-14, and Bluefin's is due 2027-01-15."
+    },
+    "id": "toolu_01AkBrCWdgMUadBpiHaRydkW"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 22965,
+  "output_tokens": 258,
+  "cost_usd": 0.0006275850000000001,
+  "ms": 1415,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

@@ -13,6 +13,7 @@ const { TOOLS } = await import("../src/tools.ts");
 const { verifyReport, resolveRef } = await import("../src/verify.ts");
 const { createJob } = await import("../src/agent.ts");
 const world = await import("../src/world.ts");
+const { addDays } = await import("../src/dates.ts");
 
 before(() => store.initWorld(undefined, { force: true }));
 
@@ -95,6 +96,34 @@ test("formal status changes go to the approval gate", async () => {
   const r: any = await TOOLS.update_record.run({ table: "submittals.csv", key: "SUB-003", changes: [{ column: "status", value: "Revise and Resubmit" }], reason: "spec deviations", sources: ["docs/submittals/SUB-003_chiller_product_data.md"] }, { jobId: job.id });
   assert.equal(r.status, "awaiting_approval");
   assert.equal(store.table("submittals").rows.find((x) => x.submittal_id === "SUB-003")!.status, "Submitted");
+});
+
+const gateChiller = (jobId: string) => TOOLS.update_record.run({ table: "submittals.csv", key: "SUB-003", changes: [{ column: "status", value: "Revise and Resubmit" }], reason: "spec deviations", sources: ["docs/submittals/SUB-003_chiller_product_data.md"] }, { jobId }) as Promise<any>;
+
+test("wait_for: refuses once to sleep on a pending decision with no report", async () => {
+  const job = createJob("decision wait test");
+  const ctx: any = { jobId: job.id };
+  assert.equal((await gateChiller(job.id)).status, "awaiting_approval");
+  const wait = () => TOOLS.wait_for.run({ conditions: [{ type: "approval", value: "all" }, { type: "date", value: addDays(store.today(), 2) }], reason: "waiting on PM" }, ctx) as any;
+  const first = await wait();
+  assert.equal(first.status, "refused");
+  assert.match(first.reason, /finish with stage interim/);
+  assert.equal(ctx.endSession, undefined);
+  const second = await wait(); // refused only once: the agent is nudged, never stuck
+  assert.equal(second.status, "sleeping");
+  assert.equal(ctx.endSession.status, "waiting");
+});
+
+test("finish final: flags items the job touched but the report leaves out, once", async () => {
+  const job = createJob("coverage test");
+  const ctx: any = { jobId: job.id };
+  await gateChiller(job.id);
+  const report = { stage: "final", summary: "s", findings: [{ item: "SUB-001", statement: "SUB-001 is late", category: "late_submittal", refs: ["submittals.csv#SUB-001"], confidence: 0.9, needs_human: false }], actions_taken: [], open_items: [] };
+  const first: any = await TOOLS.finish.run(report, ctx);
+  assert.equal(first.status, "incomplete");
+  assert.deepEqual(first.missing, ["SUB-003"]);
+  const second: any = await TOOLS.finish.run(report, ctx); // a warning, not a wall
+  assert.notEqual(second.status, "incomplete");
 });
 
 test("journal is hash-chained and detects tampering", async () => {

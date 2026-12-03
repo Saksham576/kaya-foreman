@@ -1,0 +1,33 @@
+{
+ "label": "J-001 s1 step1",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_019hwy5GgG5Z6qMrGrhRN2YF",
+     "name": "list_sources",
+     "input": {},
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "list_sources",
+    "args": {},
+    "id": "toolu_019hwy5GgG5Z6qMrGrhRN2YF"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 4959,
+  "output_tokens": 27,
+  "cost_usd": 0.000633275,
+  "ms": 1263,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

@@ -48,8 +48,9 @@ You give Foreman a job in plain English. The same agent and the same tools handl
 
 ## How we built it
 
-- TypeScript on Node 24 (run directly, no build step). Gemini 3 Flash runs the agent and the reviewer, with
-  automatic fallback to Gemini 3.5 Flash-Lite and a circuit breaker. Function calling is the only interface between
+- TypeScript on Node 24 (run directly, no build step). The agent and the reviewer run on Claude (Opus 5.5 or
+  Haiku 5.5, through the Anthropic SDK) or on Gemini 3 Flash with fallback to 3.5 Flash-Lite and a circuit breaker.
+  A spend cap stops model calls at a set dollar amount. Function calling is the only interface between
   the model and the world.
 - Every tool has a kind (read, reversible, gated, specialist, control), and the policy for each kind lives in code,
   not in the prompt.
@@ -84,7 +85,8 @@ You give Foreman a job in plain English. The same agent and the same tools handl
 - The flagship job runs over 8 simulated days with two real process crashes, and recovers with zero duplicate
   emails.
 - Every number in the report traces to a source, and `foreman verify` proves the journal hasn't been edited.
-- It costs a few US cents per multi-day job, and every model call is logged with its tokens, cost and latency.
+- The recorded 8-day job cost $0.10 on Claude Haiku 5.5 (79 calls), and every model call is logged with its tokens,
+  cost and latency.
 
 ## What we learned
 
@@ -103,7 +105,7 @@ a state-management problem, not a prompting problem.
 
 ## Built with
 
-typescript, node.js, gemini, gemini-api, function-calling, model-context-protocol, mcp, json, critical-path-method
+typescript, node.js, claude, anthropic-api, gemini, gemini-api, function-calling, model-context-protocol, mcp, json, critical-path-method
 
 ## Links
 
@@ -127,5 +129,5 @@ on the right. Use the replay mode so the run is identical every time: `FOREMAN_L
 | 2:30 to 3:20 | Ticks through days: replies arrive, out-of-office reply leads to office@, follow-up to the silent vendor, log updates with a mail source | "Days pass. Replies update the log, citing the email. An out-of-office reply points to another address, so it writes there. One vendor stays silent, so it follows up and refuses to call the job done until it has." |
 | 3:20 to 3:50 | `foreman report J-001`: table with refs and risk; `foreman verify` | "The final report: each finding has a confidence and sources. The verifier checked every reference, ID and email address. The journal is hash-chained, and verify proves it wasn't edited." |
 | 3:50 to 4:30 | `npm run eval` results table | "Six evaluation jobs against hand-worked answers: deliveries, spec compliance, a job it was never built for, a job it must refuse to guess at, and a prompt-injection email." |
-| 4:30 to 4:50 | README: models and cost table | "Gemini 3 Flash with fallback. A few cents per multi-day job, every call logged. It runs as an MCP server too." |
+| 4:30 to 4:50 | README: models and cost table | "It runs on Claude or Gemini. The recorded 8-day job cost ten US cents on Claude Haiku, every call logged. It runs as an MCP server too." |
 | 4:50 to 5:00 | End card: repo link, team names | "Foreman. Thank you." |

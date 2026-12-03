@@ -1,0 +1,97 @@
+{
+ "label": "J-001 s2 step7",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01BCpcdLrGCv22Yb84mgLWU9",
+     "name": "wait_for",
+     "input": {
+      "conditions": [
+       {
+        "type": "mail_from",
+        "value": "projects@northwind-switchgear.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "pe@ironbark-power.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "apps@larkspur-ups.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "design@granite-fire.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "projects@harbor-controls.example"
+       },
+       {
+        "type": "mail_from",
+        "value": "office@corvid-doors.example"
+       },
+       {
+        "type": "date",
+        "value": "2027-01-14"
+       }
+      ],
+      "reason": "Waiting for vendor replies to the six chases (M-0005 to M-0010). Follow up silent vendors on 2027-01-14, the first date a follow-up is allowed."
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "wait_for",
+    "args": {
+     "conditions": [
+      {
+       "type": "mail_from",
+       "value": "projects@northwind-switchgear.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "pe@ironbark-power.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "apps@larkspur-ups.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "design@granite-fire.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "projects@harbor-controls.example"
+      },
+      {
+       "type": "mail_from",
+       "value": "office@corvid-doors.example"
+      },
+      {
+       "type": "date",
+       "value": "2027-01-14"
+      }
+     ],
+     "reason": "Waiting for vendor replies to the six chases (M-0005 to M-0010). Follow up silent vendors on 2027-01-14, the first date a follow-up is allowed."
+    },
+    "id": "toolu_01BCpcdLrGCv22Yb84mgLWU9"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 27794,
+  "output_tokens": 317,
+  "cost_usd": 0.0007403350000000001,
+  "ms": 1658,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

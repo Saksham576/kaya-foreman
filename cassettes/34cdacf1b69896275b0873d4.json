@@ -1,0 +1,39 @@
+{
+ "label": "J-001 s7 step3",
+ "parts": [
+  {
+   "claude": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01MRK5CAJHD4o5uAme7zoh4S",
+     "name": "call_specialist",
+     "input": {
+      "name": "schedule_impact",
+      "input_json": "{\"changes\":[{\"submittal_id\":\"SUB-007\",\"new_date\":\"2027-02-05\",\"basis\":\"mail:M-0016\"}]}"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "functionCall": {
+    "name": "call_specialist",
+    "args": {
+     "name": "schedule_impact",
+     "input_json": "{\"changes\":[{\"submittal_id\":\"SUB-007\",\"new_date\":\"2027-02-05\",\"basis\":\"mail:M-0016\"}]}"
+    },
+    "id": "toolu_01MRK5CAJHD4o5uAme7zoh4S"
+   }
+  }
+ ],
+ "usage": {
+  "input_tokens": 14881,
+  "output_tokens": 124,
+  "cost_usd": 0.00051252,
+  "ms": 1289,
+  "model": "claude-haiku-5-5",
+  "cached": false
+ }
+}

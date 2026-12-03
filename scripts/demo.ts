@@ -19,7 +19,7 @@ const APPROVER = "PM (demo script)";
 function foreman(cmd: string[], env: Record<string, string> = {}) {
   console.log(`\n\x1b[2m$ foreman ${cmd.map((c) => (c.includes(" ") ? JSON.stringify(c) : c)).join(" ")}${Object.keys(env).length ? `   (${Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ")})` : ""}\x1b[0m`);
   const r = spawnSync(process.execPath, [join(ROOT, "src", "cli.ts"), ...cmd], { stdio: "inherit", env: { ...process.env, ...env } });
-  if (r.status === 99) console.log("\x1b[31m[process crashed as planned]\x1b[0m");
+  if (r.status !== 0 && env.FOREMAN_CRASH) console.log("\x1b[31m[process crashed as planned]\x1b[0m");
   return r.status;
 }
 const pending = () => (JSON.parse(readFileSync(join(HOME, "approvals.json"), "utf8")) as { status: string }[]).filter((a) => a.status === "pending").length;
@@ -37,7 +37,7 @@ for (let d = 0; d < days; d++) {
   const s = jobState();
   if (s?.status === "done" && !pending()) break;
   if (crash && d === 2) {
-    if (foreman(["tick", "1"], { FOREMAN_CRASH: "step:2" }) === 99) foreman(["resume"]);
+    if (foreman(["tick", "1"], { FOREMAN_CRASH: "step:2" }) !== 0) foreman(["resume"]); // 99, or an abort code on Windows if the HTTP client was mid-close
   } else foreman(["tick", "1"]);
 }
 if (pending()) foreman(["approve", "all", "--as", APPROVER]);
