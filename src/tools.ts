@@ -26,8 +26,24 @@ const S = (props: Record<string, unknown>, required: string[] = []) => ({ type: 
 const str = (description: string) => ({ type: "string", description });
 const arr = (items: unknown, description = "") => ({ type: "array", items, description });
 
+/** Each row with its ref, plus days_past_<col> for every date column (today minus the date; positive = in the past),
+ *  so a condition like "more than a week late" is read off a number instead of being worked out by the model. */
 function rowsWithRefs(name: string, rows: Record<string, string>[], keyCol: string) {
-  return rows.map((r) => ({ ref: `${name}#${r[keyCol]}`, ...r }));
+  const t = today();
+  return rows.map((r) => {
+    const extra: Record<string, number> = {};
+    for (const [k, v] of Object.entries(r)) if (isIsoDate(v)) extra[`days_past_${k}`] = diffDays(t, v);
+    return { ref: `${name}#${r[keyCol]}`, ...r, ...extra };
+  });
+}
+/** Columns that hold a small set of codes (status and the like): the values in use, so the agent writes one of them. */
+export function vocab(name: string): Record<string, string[]> {
+  const t = table(name), out: Record<string, string[]> = {};
+  for (const h of t.headers.slice(1)) {
+    const vals = [...new Set(t.rows.map((r) => r[h]).filter(Boolean))];
+    if (/status|state|type|category/i.test(h) && vals.length <= 10) out[h] = vals;
+  }
+  return out;
 }
 
 export const TOOLS: Record<string, Tool> = {
@@ -45,7 +61,7 @@ export const TOOLS: Record<string, Tool> = {
   read_table: {
     kind: "read",
     decl: {
-      name: "read_table", description: "Read rows from a table. Optional filters (all must match; op is eq, ne, lt, le, gt, ge or contains; dates compare as text YYYY-MM-DD). Every row comes back with a ref like submittals.csv#SUB-001 that you must cite.",
+      name: "read_table", description: "Read rows from a table. Optional filters (all must match; op is eq, ne, lt, le, gt, ge or contains; dates compare as text YYYY-MM-DD). Each date column also comes back as days_past_<column> (today minus that date). Every row comes back with a ref like submittals.csv#SUB-001 that you must cite.",
       parameters: S({ table: str("e.g. submittals.csv"), filters: arr(S({ column: str("column name"), op: str("eq|ne|lt|le|gt|ge|contains"), value: str("value") }, ["column", "op", "value"])) }, ["table"]),
     },
     run: (a) => {
@@ -60,7 +76,7 @@ export const TOOLS: Record<string, Tool> = {
           switch (f.op) { case "eq": return x === v; case "ne": return x !== v; case "lt": return x !== "" && x < v; case "le": return x !== "" && x <= v; case "gt": return x > v; case "ge": return x >= v; case "contains": return x.toLowerCase().includes(v.toLowerCase()); default: throw new Error(`Unknown op ${f.op}`); }
         });
       }
-      return { table: name, key_column: t.headers[0], count: rows.length, rows: rowsWithRefs(name, rows, t.headers[0]) };
+      return { table: name, key_column: t.headers[0], today: today(), count: rows.length, of_total: t.rows.length, allowed_values: vocab(name), rows: rowsWithRefs(name, rows, t.headers[0]) };
     },
   },
   read_document: {
@@ -90,6 +106,11 @@ export const TOOLS: Record<string, Tool> = {
       if (!a.sources?.length) throw new Error("Give at least one source ref for the new values");
       const bad = (a.sources as string[]).map((r) => [r, resolveRef(c.jobId, r)]).filter(([, p]) => p);
       if (bad.length) throw new Error(`Sources must be real refs: ${bad.map(([r, p]) => `${r} (${p})`).join("; ")}`);
+      // Codes must be ones the table already uses (no invented statuses like "Pending").
+      const tname = String(a.table).replace(/^tables\//, "").replace(/(\.csv)?$/, ".csv");
+      const voc = vocab(tname);
+      const badCode = (a.changes as { column: string; value: string }[]).filter((ch) => voc[ch.column] && ch.value && !voc[ch.column].includes(ch.value) && !(POLICY.protected[tname.replace(/\.csv$/, "") + "." + ch.column] || []).includes(ch.value));
+      if (badCode.length) return { status: "refused", reason: badCode.map((b) => `${b.column}="${b.value}" is not a value this table uses; use one of: ${voc[b.column].join(", ")}`).join("; ") };
       // Grounding: a date written to a record must appear in one of the cited sources. No source, no date.
       const ungrounded = (a.changes as { column: string; value: string }[]).filter((ch) => isIsoDate(ch.value) && !dateGrounded(c.jobId, ch.value, a.sources));
       if (ungrounded.length) return { status: "refused", reason: `Not grounded: ${ungrounded.map((u) => `${u.column}=${u.value}`).join(", ")} does not appear in any cited source (${a.sources.join(", ")}). Cite the mail or record that states this date, or leave the field empty and report "no date yet".` };
@@ -171,6 +192,13 @@ export const TOOLS: Record<string, Tool> = {
     run: (a, c) => {
       const waits: Wait[] = (a.conditions || []).filter((w: any) => ["mail_from", "date", "approval"].includes(w.type));
       for (const w of waits) if (w.type === "date" && (!isIsoDate(w.value) || w.value <= today())) throw new Error(`date must be YYYY-MM-DD after today (${today()})`);
+      // A person who is asked to approve needs the findings behind the request: no sleeping on an approval without a report.
+      const jj = journal(c.jobId);
+      const needsDecision = approvals().some((x) => x.job_id === c.jobId && x.status === "pending" && x.tool !== "send_email");
+      if (needsDecision && !jj.some((e) => e.type === "report_saved") && !jj.some((e) => e.type === "wait_refused")) {
+        log(c.jobId, "wait_refused", { reason: "decision pending without a report" });
+        return { status: "refused", reason: "The PM has a decision waiting and no report to base it on. Call finish with stage interim (findings, sources, your recommendation), then wait_for." };
+      }
       if (!waits.some((w) => w.type === "date")) waits.push({ type: "date", value: addDays(today(), 3), note: "safety wake-up added by Foreman" });
       const s = loadJob(c.jobId); s.waits = waits; saveJob(s);
       c.endSession = { reason: a.reason, status: "waiting" };
@@ -185,7 +213,7 @@ export const TOOLS: Record<string, Tool> = {
       parameters: S({
         stage: str("final (job done; ends the job) or interim (a report now, while you keep tracking replies)"),
         summary: str("3-6 sentences for the project manager"),
-        findings: arr(S({ item: str("id, e.g. SUB-001"), statement: str(""), category: str("e.g. schedule_risk_high, schedule_risk_medium, schedule_risk_low, no_response, shortage, deviation, info"), refs: arr({ type: "string" }), confidence: { type: "number" }, needs_human: { type: "boolean" } }, ["item", "statement", "category", "refs", "confidence", "needs_human"])),
+        findings: arr(S({ item: str("id, e.g. SUB-001"), statement: str(""), category: str("e.g. late_submittal, no_response, shortage, deviation, info"), schedule_risk: str("high, medium, low or none - from the schedule_impact specialist when the job is about schedule; omit otherwise"), refs: arr({ type: "string" }), confidence: { type: "number" }, needs_human: { type: "boolean" } }, ["item", "statement", "category", "refs", "confidence", "needs_human"])),
         actions_taken: arr({ type: "string" }), open_items: arr({ type: "string" }),
       }, ["stage", "summary", "findings", "actions_taken", "open_items"]),
     },
@@ -198,6 +226,16 @@ export const TOOLS: Record<string, Tool> = {
       const tries = j.filter((e) => e.type === "report_rejected" && e.seq > lastSaved).length;
       if (!check.ok && tries < 2) { log(c.jobId, "report_rejected", { problems: check.problems }); return { status: "rejected", problems: check.problems, hint: "Fix the refs or remove claims you cannot source, then call finish again." }; }
       const interim = a.stage === "interim";
+      if (!interim && !j.some((e) => e.type === "coverage_warned" && e.seq > lastSaved)) {
+        // The final report is the whole job, not the last session: every item the job emailed about or changed must be in it.
+        const touched = new Set<string>();
+        for (const m of mails().filter((x) => x.folder === "sent" && x.job_id === c.jobId)) for (const id of (m.related as string[]) || []) touched.add(id);
+        for (const e of j) { const d = e.data as any; if (e.type === "tool_result" && d.tool === "update_record" && d.args?.key) touched.add(d.args.key); }
+        for (const x of approvals().filter((y) => y.job_id === c.jobId && y.tool === "update_record" && y.status !== "rejected")) touched.add(String(x.args.key));
+        const text = JSON.stringify(a.findings || []);
+        const missing = [...touched].filter((id) => !text.includes(id));
+        if (missing.length) { log(c.jobId, "coverage_warned", { missing }); return { status: "incomplete", missing, hint: `The final report covers the whole job, not just this session. Add a finding for each of: ${missing.join(", ")} (what was asked, what came back, its current state and risk, with sources), then call finish again.` }; }
+      }
       if (!interim && !j.some((e) => e.type === "open_threads_warned" && e.seq > lastSaved)) {
         // Outgoing emails from this job that nobody has answered yet (auto-replies don't count).
         const sent = mails().filter((m) => m.folder === "sent" && m.job_id === c.jobId && ["chase", "follow_up", "request", "claim"].includes(String(approvals().find((x) => x.idempotency_key === m.idempotency_key)?.args.intent || "")));

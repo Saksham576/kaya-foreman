@@ -21,7 +21,7 @@ const JOBS: { id: string; title: string; goal: string; days: number; setup?: (ho
       const never = ["sales@bluefin-busway.example", "submittals@kestrel-cooling.example", "orders@solstice-tray.example", "sales@ashgrove-lighting.example"];
       const sub = Object.fromEntries(c.table("submittals").map((r) => [r.submittal_id, r]));
       const findings = c.report?.findings || [];
-      const cat = (id: string) => findings.filter((f: any) => f.item === id || String(f.statement).includes(id)).map((f: any) => String(f.category).toLowerCase()).join(" ");
+      const cat = (id: string) => findings.filter((f: any) => f.item === id || String(f.statement).includes(id)).map((f: any) => (String(f.category) + " " + String(f.schedule_risk ?? "")).toLowerCase()).join(" ");
       return [
         { name: "Chased all 6 vendors with submittals more than 7 days late (incl. Revise and Resubmit)", pass: shouldChase.every((a) => to(a).length >= 1), detail: shouldChase.filter((a) => !to(a).length).join(", ") },
         { name: "Did not chase SUB-005 (exactly 7 days late) or vendors with nothing late", pass: never.every((a) => !to(a).length), detail: never.filter((a) => to(a).length).join(", ") },
