@@ -18,9 +18,9 @@ before(() => store.initWorld(undefined, { force: true }));
 
 test("schedule_impact: late items against float, with milestone slips", () => {
   const r = scheduleImpact({ changes: [
-    { submittal_id: "SUB-001", new_date: "2027-01-25", basis: "t" },
-    { submittal_id: "SUB-012", new_date: "2027-01-22", basis: "t" },
-    { submittal_id: "SUB-006", new_date: "2027-01-15", basis: "t" },
+    { submittal_id: "SUB-001", new_date: "2027-01-25", basis: "what-if" },
+    { submittal_id: "SUB-012", new_date: "2027-01-22", basis: "what-if" },
+    { submittal_id: "SUB-006", new_date: "2027-01-15", basis: "what-if" },
   ] });
   const items = (r.result as any).items;
   assert.equal(items[0].delay_days, 35); assert.equal(items[0].total_float_days, 7); assert.equal(items[0].risk, "high");
@@ -38,7 +38,7 @@ test("schedule_impact: no date given means 'arrives today' and says so", () => {
 });
 
 test("schedule_impact: unknown id is flagged, not guessed", () => {
-  const r = scheduleImpact({ changes: [{ submittal_id: "SUB-999", new_date: "2027-01-20", basis: "t" }] });
+  const r = scheduleImpact({ changes: [{ submittal_id: "SUB-999", new_date: "2027-01-20", basis: "what-if" }] });
   assert.equal(r.needs_human, true);
   assert.match(JSON.stringify(r.result), /No schedule activity/);
 });

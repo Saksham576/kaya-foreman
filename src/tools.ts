@@ -9,7 +9,7 @@ import { table, listTables, readDoc, mails, project, approvals, saveApprovals, q
 import { addDays, diffDays, isIsoDate } from "./dates.ts";
 import { execute, idemKey, isInternal, knownAddresses } from "./world.ts";
 import { SPECIALISTS } from "./specialists.ts";
-import { verifyReport, resolveRef } from "./verify.ts";
+import { verifyReport, resolveRef, dateGrounded } from "./verify.ts";
 import type { ToolDecl } from "./llm.ts";
 
 export type Ctx = { jobId: string; endSession?: { reason: string; status: "waiting" | "done" | "needs_human" } };
@@ -90,6 +90,9 @@ export const TOOLS: Record<string, Tool> = {
       if (!a.sources?.length) throw new Error("Give at least one source ref for the new values");
       const bad = (a.sources as string[]).map((r) => [r, resolveRef(c.jobId, r)]).filter(([, p]) => p);
       if (bad.length) throw new Error(`Sources must be real refs: ${bad.map(([r, p]) => `${r} (${p})`).join("; ")}`);
+      // Grounding: a date written to a record must appear in one of the cited sources. No source, no date.
+      const ungrounded = (a.changes as { column: string; value: string }[]).filter((ch) => isIsoDate(ch.value) && !dateGrounded(c.jobId, ch.value, a.sources));
+      if (ungrounded.length) return { status: "refused", reason: `Not grounded: ${ungrounded.map((u) => `${u.column}=${u.value}`).join(", ")} does not appear in any cited source (${a.sources.join(", ")}). Cite the mail or record that states this date, or leave the field empty and report "no date yet".` };
       const gated = a.changes.filter((ch: any) => (POLICY.protected[`${name.replace(".csv", "")}.${ch.column}`] || []).includes(ch.value));
       const args = { ...a, table: name };
       if (gated.length) return queueApproval(c, "update_record", args, `Sets a formal decision (${gated.map((g: any) => `${g.column} = ${g.value}`).join(", ")}) on ${a.key}`, `${name}#${a.key}: ${a.changes.map((ch: any) => `${ch.column}: "${row[ch.column]}" -> "${ch.value}"`).join("; ")}\nReason: ${a.reason}\nSources: ${a.sources.join(", ")}`, idemKey(["update_record", name, a.key, a.changes]));
@@ -198,7 +201,14 @@ export const TOOLS: Record<string, Tool> = {
       if (!interim && !j.some((e) => e.type === "open_threads_warned" && e.seq > lastSaved)) {
         // Outgoing emails from this job that nobody has answered yet (auto-replies don't count).
         const sent = mails().filter((m) => m.folder === "sent" && m.job_id === c.jobId && ["chase", "follow_up", "request", "claim"].includes(String(approvals().find((x) => x.idempotency_key === m.idempotency_key)?.args.intent || "")));
-        const open = sent.filter((m) => !mails().some((r) => r.folder === "inbox" && !r.auto_reply && r.from.toLowerCase() === m.to.toLowerCase() && r.date >= m.date));
+        const dom = (x: string) => x.toLowerCase().split("@")[1];
+        const open = sent.filter((m) => !mails().some((r) => r.folder === "inbox" && !r.auto_reply && dom(r.from) === dom(m.to) && r.date >= m.date));
+        // Hard rule: a silent recipient who has never been followed up, once a follow-up is due, blocks a final report.
+        const notChased = [...new Set(open.map((m) => m.to.toLowerCase()))].filter((to) => {
+          const mine = sent.filter((m) => m.to.toLowerCase() === to);
+          return mine.length < 2 && diffDays(today(), mine[mine.length - 1].date) >= 3;
+        });
+        if (notChased.length) { log(c.jobId, "final_refused", { reason: "silent recipients never followed up", recipients: notChased }); return { status: "refused", reason: `No reply from ${notChased.join(", ")} and no follow-up sent although one is due. Send a follow-up (intent follow_up), finish with stage interim, and wait_for their reply with a date.` }; }
         if (open.length) {
           log(c.jobId, "open_threads_warned", { open: open.map((m) => m.id) });
           return { status: "check", unanswered: open.map((m) => ({ ref: `mail:${m.id}`, to: m.to, sent: m.date, about: m.related })), hint: "These emails have no reply yet. If the job needs their answers, call finish with stage interim and then wait_for (with a follow-up date). If you are sure the job is complete without them, call finish stage final again and say so in open_items." };

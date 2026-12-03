@@ -5,7 +5,8 @@
 import { loadJob, saveJob, log, journal, mails, approvals, questions, today, project, newJobId, type JobState, type Entry } from "./store.ts";
 import { generate, type Content, type Part } from "./llm.ts";
 import { TOOLS, toolDecls, type Ctx } from "./tools.ts";
-import { addDays, weekday } from "./dates.ts";
+import { addDays, diffDays, weekday } from "./dates.ts";
+import { isInternal } from "./world.ts";
 import { review, type Step } from "./critic.ts";
 
 const CRITIC = process.env.FOREMAN_CRITIC !== "off";
@@ -50,6 +51,26 @@ function summarizeDone(entries: Entry[]): { done: string[]; pending: string[]; r
   return { done, pending, rejected };
 }
 
+/** Emails this job sent that have had no real (non automatic) reply yet, and when a follow-up is allowed. */
+function openThreads(jobId: string): string[] {
+  const all = mails();
+  const sent = all.filter((m) => m.folder === "sent" && m.job_id === jobId && !isInternal(m.to));
+  const byTo = new Map<string, typeof sent>();
+  for (const m of sent) byTo.set(m.to.toLowerCase(), [...(byTo.get(m.to.toLowerCase()) || []), m]);
+  const out: string[] = [];
+  for (const [to, list] of byTo) {
+    const last = list[list.length - 1], first = list[0];
+    const dom = to.split("@")[1];
+    const replied = all.some((m) => m.folder === "inbox" && !m.auto_reply && m.date >= first.date && (m.from.toLowerCase() === to || m.from.toLowerCase().endsWith("@" + dom)));
+    if (replied) continue;
+    const ids = [...new Set(list.flatMap((m) => (m.related as string[]) || []))].join(", ");
+    const auto = all.find((m) => m.folder === "inbox" && m.auto_reply && m.from.toLowerCase() === to);
+    const days = diffDays(today(), last.date);
+    out.push(`- ${to} about ${ids}: ${list.length} email(s), last mail:${last.id} on ${last.date} (${days} day(s) ago), no reply yet.${auto ? ` Automatic reply mail:${auto.id} - read it, it may name another address.` : ""} ${days >= 3 ? "A follow-up is due now." : `Follow-up allowed from ${addDays(last.date, 3)}.`}`);
+  }
+  return out;
+}
+
 function briefing(s: JobState, why: string[]): string {
   const entries = journal(s.id);
   const { done } = summarizeDone(entries);
@@ -69,6 +90,7 @@ function briefing(s: JobState, why: string[]): string {
     ap.filter((a) => a.status === "pending").length ? `PENDING APPROVAL (waiting for the PM - do not resend):\n${ap.filter((a) => a.status === "pending").map((a) => `- ${a.id} ${a.tool} ${a.tool === "send_email" ? `to ${a.args.to} about ${(a.args.related_ids as string[]).join(", ")}` : JSON.stringify(a.args.changes)}`).join("\n")}` : "",
     decided.length ? `DECISIONS BY THE PM SINCE LAST SESSION:\n${decided.map((a) => `- ${a.id} ${a.status}${a.comment ? ` with comment: "${a.comment}"` : ""}${a.status === "rejected" ? " (not executed - adjust and, if still needed, send a revised version)" : ""}`).join("\n")}` : "",
     answers.length ? `ANSWERS FROM THE PM:\n${answers.map((q) => `- ${q.id} "${q.question}" -> "${q.answer}"`).join("\n")}` : "",
+    (() => { const o = openThreads(s.id); return o.length ? `OPEN THREADS (sent by this job, no real reply yet - follow up when due, and do not report the job final while any is open without saying so):\n${o.join("\n")}` : ""; })(),
     newMail.length ? `NEW MAIL SINCE LAST SESSION:\n${newMail.map((m) => `- mail:${m.id} ${m.date} from ${m.from}: "${m.subject}"\n  ${m.body}${m.attachments?.length ? `\n  attachments: ${m.attachments.join(", ")}` : ""}`).join("\n")}` : "NEW MAIL SINCE LAST SESSION: none.",
   ].filter(Boolean).join("\n\n");
 }

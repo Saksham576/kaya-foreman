@@ -5,6 +5,7 @@
 import { table, readDoc, today } from "./store.ts";
 import { addDays, diffDays, isIsoDate } from "./dates.ts";
 import { generateJson, type Usage } from "./llm.ts";
+import { dateGrounded } from "./verify.ts";
 
 export type SpecialistResult = {
   specialist: string; version: string; ok: boolean; result: unknown; sources: string[];
@@ -73,7 +74,12 @@ export function scheduleImpact(input: { changes: { submittal_id?: string; activi
     const assumed = !c.new_date;
     if (assumed) c = { ...c, new_date: today() > (act.earliest || "") ? today() : act.earliest, basis: "assumed: arrives today (best case); every further day of delay counts against the float" };
     if (!isIsoDate(c.new_date)) { items.push({ input: c, error: "new_date must be YYYY-MM-DD" }); continue; }
-    if (!c.basis) notes.push(`${c.submittal_id || c.activity_id}: new_date ${c.new_date} given without a basis - cite the mail or record it came from`);
+    const whatIf = String(c.basis || "").trim().toLowerCase() === "what-if";
+    if (!assumed && !whatIf && (!c.basis || !dateGrounded("", c.new_date!, String(c.basis).split(/[,\s]+/).filter(Boolean)))) {
+      items.push({ input: c, error: `new_date ${c.new_date} for ${c.submittal_id || c.activity_id} is not stated in its basis (${c.basis || "none given"}). Give basis = the ref of a mail or record that contains this date, leave new_date out to assume the item arrives today, or set basis \"what-if\" only when the PM asked about a hypothetical date.` });
+      notes.push(`Rejected an unsourced date for ${c.submittal_id || c.activity_id}`);
+      continue;
+    }
     sources.add(`schedule.csv#${act.id}`);
     if (c.submittal_id) sources.add(`submittals.csv#${c.submittal_id}`);
     const nd = c.new_date!;

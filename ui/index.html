@@ -17,7 +17,9 @@
   button:hover { border-color:var(--acc); } button.primary { background:var(--acc); color:#1a1205; border-color:var(--acc); font-weight:600; }
   button.okb { border-color:var(--ok); color:var(--ok); } button.badb { border-color:var(--bad); color:var(--bad); }
   button:disabled { opacity:.4; cursor:default; }
-  main { display:grid; grid-template-columns: 340px 1fr 430px; gap:14px; padding:14px 20px; }
+  main { display:grid; grid-template-columns: 340px minmax(0,1fr) 430px; gap:14px; padding:14px 20px; }
+  @media (max-width: 1200px) { main { grid-template-columns: 300px minmax(0,1fr); } main > :last-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0,1fr); } }
   section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
   section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--dim); margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
   .job { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; cursor:pointer; }
@@ -154,6 +156,7 @@ function render() {
 async function load() {
   S = await (await fetch("/api/state")).json();
   if (!firstValues) firstValues = Object.fromEntries(S.submittals.rows.map((r) => [r.submittal_id, { ...r }]));
+  if (!sel && S.jobs.length) sel = S.jobs[S.jobs.length - 1].id;
   if (sel) journal = await (await fetch("/api/journal/" + sel)).json();
   render();
 }

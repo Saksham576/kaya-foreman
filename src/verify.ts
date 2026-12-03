@@ -61,3 +61,33 @@ export function verifyReport(jobId: string, report: any): { ok: boolean; problem
   for (const e of new Set((text.match(EMAIL_RE) || []).map((x) => x.toLowerCase()))) if (!emails.has(e)) problems.push(`unknown email address ${e}`);
   return { ok: problems.length === 0, problems, checked_refs: refs, checked_ids: idCount };
 }
+
+/** The text behind a ref, for grounding checks. */
+export function sourceText(jobId: string, ref: string): string | null {
+  if (resolveRef(jobId, ref)) return null;
+  const r = ref.trim().replace(/^tables\//, "");
+  let m = r.match(/^(?:mail:)?(M-\d{4})$/);
+  if (m) { const x = mails().find((y) => y.id === m![1])!; return `${x.date} ${x.subject} ${x.body}`; }
+  m = r.match(/^journal:#?(\d+)$/);
+  if (m) return JSON.stringify(journal(jobId).find((e) => e.seq === Number(m![1]))?.data ?? "");
+  m = r.match(/^(?:approval:)?(AP-\d{3})$/);
+  if (m) return JSON.stringify(approvals().find((x) => x.id === m![1]) ?? "");
+  m = r.match(/^([\w-]+\.csv)#(.+)$/);
+  if (m) { const t = table(m[1]); return Object.values(t.rows.find((row) => row[t.headers[0]] === m![2]) || {}).join(" "); }
+  m = r.match(/^(docs\/[^#]+?)(?:#L(\d+).*)?$/);
+  if (m) return readDoc(m[1]);
+  return null;
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** Ways a date may be written in a source: 2027-01-25, 25 January 2027, 25 Jan, January 25, 25/01/2027. */
+function dateForms(iso: string): string[] {
+  const [y, mo, d] = iso.split("-").map(Number);
+  const M = MONTHS[mo - 1], m3 = M.slice(0, 3);
+  return [iso, `${d} ${M}`, `${d} ${m3}`, `${M} ${d}`, `${m3} ${d}`, `${String(d).padStart(2, "0")}/${String(mo).padStart(2, "0")}/${y}`];
+}
+/** A date value is grounded if at least one cited source contains it (in any usual written form). */
+export function dateGrounded(jobId: string, iso: string, refs: string[]): boolean {
+  const forms = dateForms(iso).map((f) => f.toLowerCase());
+  return refs.some((r) => { const t = (sourceText(jobId, r) || "").toLowerCase(); return forms.some((f) => t.includes(f)); });
+}

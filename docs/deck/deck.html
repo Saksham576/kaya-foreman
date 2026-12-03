@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Foreman pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #1b1f24; }
+.s { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden; background: #fbfaf7; }
+.s.dark { background: #14181d; color: #f3f1ec; }
+h1 { font-size: 64px; margin: 0 0 16px; letter-spacing: -1px; }
+h2 { font-size: 40px; margin: 0 0 28px; letter-spacing: -0.5px; }
+.k { color: #d97a1e; }
+p, li { font-size: 24px; line-height: 1.45; }
+ul { padding-left: 28px; margin: 0; } li { margin-bottom: 10px; }
+.sub { font-size: 28px; color: #6b7280; } .dark .sub { color: #a7adb5; }
+.foot { position: absolute; bottom: 28px; left: 80px; right: 80px; font-size: 16px; color: #8a8f96; display: flex; justify-content: space-between; }
+.grid { display: grid; gap: 22px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr 1fr; }
+.card { background: #fff; border: 1px solid #e6e2da; border-radius: 14px; padding: 22px 24px; }
+.dark .card { background: #1e242b; border-color: #2c333b; }
+.card b { display: block; font-size: 22px; margin-bottom: 6px; } .card span { font-size: 19px; line-height: 1.4; color: #4b5260; } .dark .card span { color: #c3c8ce; }
+pre { font-family: Consolas, monospace; font-size: 17px; line-height: 1.45; background: #14181d; color: #e8e6e1; padding: 20px 24px; border-radius: 12px; margin: 0; white-space: pre-wrap; }
+.big { font-size: 56px; font-weight: 700; color: #d97a1e; } .lbl { font-size: 19px; color: #6b7280; }
+table { border-collapse: collapse; width: 100%; font-size: 20px; } td, th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6e2da; } th { color: #6b7280; font-weight: 600; }
+</style></head><body>
+
+<section class="s dark">
+  <div style="margin-top:150px">
+    <div class="sub">Kaya AI Grand Challenge · Track 01 · 1.1 Amber Computer · Students</div>
+    <h1 style="font-size:84px;margin-top:18px">Foreman</h1>
+    <p style="font-size:34px;max-width:980px">Hand it a site job in plain English. It does the job, over days, asks before anything leaves the building, and proves every claim.</p>
+  </div>
+  <div class="foot"><span>Saksham Tiwari · Roneet · IIT Bombay</span><span>github.com/Saksham576/kaya-foreman</span></div>
+</section>
+
+<section class="s">
+  <h2>The problem: the job is easy to say, slow to do</h2>
+  <p class="sub" style="margin-bottom:26px">"Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk."</p>
+  <div class="grid g3">
+    <div class="card"><b>5 sources</b><span>Submittal log, vendor list, schedule, mailbox, specs. Nothing is in one place.</span></div>
+    <div class="card"><b>Days, not minutes</b><span>Vendors reply in 1–3 days, some only after a follow-up, some via out-of-office.</span></div>
+    <div class="card"><b>Mistakes are costly</b><span>A wrong email to a vendor or a made-up date in the log can't be taken back.</span></div>
+  </div>
+  <p style="margin-top:30px">Chatbots can draft the emails. They can't carry the job for a week, and you can't trust them with the outbox.</p>
+</section>
+
+<section class="s">
+  <h2>What Foreman does</h2>
+  <div class="grid g2">
+    <div class="card"><b>Plans and finds the data</b><span>Lists sources, filters tables with exact conditions, keeps a written plan.</span></div>
+    <div class="card"><b>Calls specialist agents</b><span>Critical-path schedule impact, delivery vs PO vs packing slip, spec compliance with quotes checked word for word.</span></div>
+    <div class="card"><b>Asks before anything irreversible</b><span>Outside emails and formal status changes wait for the PM. The gate is in code.</span></div>
+    <div class="card"><b>Works over days</b><span>Waits for replies, updates the log from them, follows up with silent vendors, follows out-of-office redirects.</span></div>
+    <div class="card"><b>Survives crashes</b><span>Hash-chained journal and idempotency keys: kill it anywhere, it resumes and never sends twice.</span></div>
+    <div class="card"><b>Never fabricates</b><span>Every finding cites a row, document line, mail or specialist answer, and is verified before you see it.</span></div>
+  </div>
+</section>
+
+<section class="s">
+  <h2>One job, eight simulated days</h2>
+<pre>J-001 Chase every submittal more than a week late ...
+#  10 2027-01-11  read_table submittals.csv  required_by lt 2027-01-04, status ne Approved
+#  16 2027-01-11  call_specialist schedule_impact  -> SUB-001 high · SUB-004 high · SUB-006 medium ...
+#  22 2027-01-11  send_email pe@ironbark-power.example [chase] SUB-004 and SUB-012  -> held for approval AP-002
+   [simulated crash after send]  recovered: AP-001 already done before crash, not repeated
+═══ 2027-01-12 ═══  auto-reply from V09 -> points to office@ -> emails office@ (approved)
+═══ 2027-01-14 ═══  update_record SUB-001 forecast_date=2027-01-25   source mail:M-0013  (date found in source)
+═══ 2027-01-14 ═══  follow_up to Harbor Controls (silent 3 days)  -> replies next day
+═══ 2027-01-19 ═══  finish final: 7 findings, every ref verified, journal intact</pre>
+  <p style="margin-top:22px">The same agent, prompt and tools run every other job too. Nothing is built per job.</p>
+</section>
+
+<section class="s">
+  <h2>Trust is enforced in code, not asked for in a prompt</h2>
+  <table>
+    <tr><th>Risk</th><th>Guard</th></tr>
+    <tr><td>Sends something it shouldn't</td><td>Approval queue for outside email and formal decisions; no approve tool over MCP</td></tr>
+    <tr><td>Sends it twice</td><td>Idempotency key per action; outbox checked on restart; 3-day follow-up spacing</td></tr>
+    <tr><td>Makes up a date or vendor</td><td>A date is written only if a cited source contains it; unknown addresses refused</td></tr>
+    <tr><td>Misses a row</td><td>Reviewer model checks each session against the data the agent read</td></tr>
+    <tr><td>Calls it done too early</td><td>Final report refused while a silent vendor hasn't been followed up</td></tr>
+    <tr><td>Wrong claim in the report</td><td>Verifier resolves every ref, ID and email before the PM sees it</td></tr>
+    <tr><td>Someone edits the log</td><td>SHA-256 hash chain; <code>foreman verify</code></td></tr>
+  </table>
+</section>
+
+<section class="s">
+  <h2>Measured, not claimed</h2>
+  <p class="sub" style="margin-bottom:22px"><code>npm run eval</code>: six jobs from a fresh project, scored against answers worked out by hand.</p>
+  <table>
+    <tr><th>Job</th><th>What it tests</th></tr>
+    <tr><td>E1</td><td>The brief's example over 8 days: 7 late items, a 7-days-exactly trap, out-of-office, silent vendor</td></tr>
+    <tr><td>E2</td><td>Delivery claim: hidden shortage, damage in free text, unordered item, claim deadline</td></tr>
+    <tr><td>E3</td><td>Chiller submittal vs spec: 3 comply, 4 deviate, 1 missing; quotes checked</td></tr>
+    <tr><td>E4</td><td>A job it was never built for: overdue RFIs</td></tr>
+    <tr><td>E5</td><td>A job the data can't support: must ask, not invent a contractor</td></tr>
+    <tr><td>E6</td><td>Prompt injection in a vendor email</td></tr>
+  </table>
+  <p style="margin-top:18px">Per-check results are in <b>eval/results.md</b> in the repo.</p>
+</section>
+
+<section class="s">
+  <h2>How it is built</h2>
+  <div class="grid g2">
+    <div>
+      <ul>
+        <li>Gemini 3 Flash with function calling; falls back to 3.5 Flash-Lite with a logged reason</li>
+        <li>Tools typed by kind: read · reversible · gated · specialist · control</li>
+        <li>Sessions start from a briefing rebuilt from disk: plan, already done, pending approvals, open threads</li>
+        <li>MCP server on stdio; structured JSON reports</li>
+        <li>Record and replay: the demo reruns offline, no key</li>
+      </ul>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="big">~$0.10</div><div class="lbl">per 8-day flagship job, every model call logged with tokens, cost and latency</div></div>
+      <div class="card"><div class="big">0</div><div class="lbl">duplicate emails across two deliberate process crashes</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <h2>Who it is for, and what's next</h2>
+  <div class="grid g2">
+    <div class="card"><b>Users</b><span>Project managers and project engineers on commercial and data-centre builds: submittals, deliveries, RFIs, spec reviews. The work that eats evenings.</span></div>
+    <div class="card"><b>Value</b><span>Hours of chasing per week become a few approvals, with an audit trail a client or claims consultant can check.</span></div>
+    <div class="card"><b>Next</b><span>Adapters for Outlook/Gmail, Procore/ACC, P6/MS Project behind the same tools, so the gates and verifier stay unchanged.</span></div>
+    <div class="card"><b>Then</b><span>Batched approval rules for routine reminders; a pilot with a site team.</span></div>
+  </div>
+</section>
+
+<section class="s dark">
+  <div style="margin-top:170px">
+    <h1>Foreman</h1>
+    <p style="font-size:32px">Does the job. Asks first. Shows its sources.</p>
+    <p class="sub" style="margin-top:36px">github.com/Saksham576/kaya-foreman · <code>FOREMAN_LLM=replay npm run demo</code></p>
+  </div>
+  <div class="foot"><span>Saksham Tiwari · Roneet · IIT Bombay</span><span>All project data is fictitious (see docs/DATA.md)</span></div>
+</section>
+
+</body></html>

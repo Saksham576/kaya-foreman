@@ -12,7 +12,10 @@ List only concrete mistakes you can prove from the data shown:
 - items the job covers that the agent did not act on, or acted on wrongly (apply the job's conditions literally to every row),
 - actions on items the job does not cover,
 - dates, quantities or statuses in its actions or records that do not match the data,
-- duplicate actions, or facts stated without a source.
+- duplicate actions, or facts stated without a source,
+- any date in a report, email or record that no mail or row shown here states (a forecast nobody gave is a made-up fact),
+- people the agent emailed who have not replied and were not followed up once a follow-up was due (see OPEN THREADS),
+- a record marked as chased while the email is still only waiting for approval.
 Approvals pending with the PM are normal, not mistakes. Waiting for replies is normal. Do not suggest style changes.
 Return JSON {"issues":[{"issue":"...","evidence":"the row, mail or result that shows it"}]} and an empty list if the work is right.`;
 
