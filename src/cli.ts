@@ -31,7 +31,7 @@ export function printEntry(e: Entry) {
       if (r.error) s = c.r(`error: ${short(r.error, 120)}`);
       else if (d.tool === "send_email") s = r.status === "awaiting_approval" ? c.y(`held for approval ${r.approval_id}`) : r.status === "sent" ? c.g(`sent ${r.mail_id}`) : c.y(`${r.status}: ${short(r.reason, 110)}`);
       else if (d.tool === "call_specialist") s = r.ok ? c.m(`confidence ${r.confidence}${r.needs_human ? ", wants a human" : ""} · ${short((r.result?.items || r.result?.lines || r.result?.requirements || []).map((x: any) => x.risk ? `${x.input?.submittal_id || x.activity_id}:${x.risk}` : x.verdict ? `${x.requirement_id}:${x.verdict}` : x.item_code ? `${x.item_code}:${x.status}` : `${x.input?.submittal_id || x.submittal_id || "?"}:${x.error ? "no activity" : "n/a"}`).join(" "), 120)}`) : c.r(short(r.result, 120));
-      else if (d.tool === "update_record") s = r.status === "awaiting_approval" ? c.y(`formal change held for approval ${r.approval_id}`) : c.g(`${r.ref} ${short(r.before)} → ${short(r.after)}`);
+      else if (d.tool === "update_record") s = r.status === "awaiting_approval" ? c.y(`formal change held for approval ${r.approval_id}`) : r.ref ? c.g(`${r.ref} ${short(r.before)} → ${short(r.after)}`) : c.dim(short(r));
       else if (d.tool === "read_table") s = c.dim(`${r.count} rows`);
       else if (d.tool === "finish") s = r.status === "accepted" ? c.g(`report accepted (${r.verification?.checked_refs} refs checked)`) : c.r(`report sent back: ${short(r.problems, 140)}`);
       else if (d.tool === "wait_for") s = c.cy(`sleeping until ${r.wake_on?.map((w: any) => `${w.type}=${w.value}`).join(" or ")}`);
